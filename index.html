@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>PHOTO PLAY</title>
+    <!-- PhotoPlay 웹 틀: 창 전체를 쓴다 (PC·태블릿 같은 방식). 로딩 막대만 있는 가벼운 틀 -->
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #f5f5ef; }
+      #unity-canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+      #loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 14px system-ui, sans-serif; color: #36684f; text-align: center; }
+      #bar { width: 240px; height: 8px; margin-top: 10px; background: #cbd3c8; border-radius: 4px; overflow: hidden; }
+      #fill { height: 100%; width: 0; background: #36684f; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">PHOTO:PLAY<div id="bar"><div id="fill"></div></div></div>
+    <script src="Build/Web.loader.js"></script>
+    <script>
+      const started = performance.now();
+      createUnityInstance(document.querySelector("#unity-canvas"), {
+        arguments: [],
+        dataUrl: "Build/Web.data.unityweb",
+        frameworkUrl: "Build/Web.framework.js.unityweb",
+        codeUrl: "Build/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "PhotoPlay",
+        productName: "PHOTO PLAY",
+        productVersion: "0.1.0",
+        // 화면 해상도 배율: 태블릿 성능을 위해 기본 최대 1.5배 (주소에 ?dpr=1 또는 ?dpr=2 로 바꿔 시험)
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, parseFloat(new URLSearchParams(location.search).get("dpr")) || 1.5),
+      }, (p) => { document.querySelector("#fill").style.width = (p * 100) + "%"; }).then((unityInstance) => {
+        window.unityInstance = unityInstance;
+        document.querySelector("#loading").remove();
+        console.log("[PhotoPlay] 로딩 " + ((performance.now() - started) / 1000).toFixed(1) + "초");
+      }).catch((message) => {
+        alert(message);
+      });
+    </script>
+  </body>
+</html>
